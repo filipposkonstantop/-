@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Βγες Έξω</title>
+<meta name="claude:search" content="Δοκιμαστική εφαρμογή στα ελληνικά για άσκηση έξω. Ο χρήστης διαλέγει περιοχή, δραστηριότητα και επίπεδο και παίρνει διαδρομές στην Αθήνα και πλάνο 30 λεπτών για τρέξιμο, πεζοπορία ή ποδήλατο.">
+<style>
+:root{--bg:#eef3ef;--card:#fff;--ink:#12291f;--mute:#506459;--line:#c5d3ca;--go:#0b6e4f;--on:#fff;--mark:#ffcc33;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1c17;--card:#182a22;--ink:#e7f1eb;--mute:#a4b9ad;--line:#314a3e;--go:#5fd0a5;--on:#0f1c17;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1c17;--card:#182a22;--ink:#e7f1eb;--mute:#a4b9ad;--line:#314a3e;--go:#5fd0a5;--on:#0f1c17;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:34rem;margin:auto;padding:1.25rem}
+h1{font-size:2.4rem;margin:.2em 0 0;border-left:.5rem solid var(--mark);padding-left:.6rem}
+h2{font-size:1.2rem;margin:1.6em 0 .5em}
+label{display:block;margin:.8rem 0 .25rem;font-weight:600}
+select,button{font:inherit;width:100%;padding:.7rem;border-radius:.5rem;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button{background:var(--go);color:var(--on);border:0;font-weight:700;margin-top:1rem;cursor:pointer}
+.check{display:flex;gap:.6rem;font-weight:400}
+.route,li,#warn{background:var(--card);border:1px solid var(--line);border-radius:.5rem;padding:.7rem .9rem;margin:.5rem 0}
+ol{padding:0;list-style:none}
+li{border-left:.4rem solid var(--mark)}
+a{color:var(--go)}
+p.s{color:var(--mute);margin:.3rem 0}
+#fb{display:flex;gap:.5rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Βγες Έξω</h1>
+<p class="s">30 λεπτά άσκηση στη γειτονιά σου, στο επίπεδό σου, δωρεάν.</p>
+
+<label for="act">Τι θέλεις να κάνεις;</label>
+<select id="act"><option value="run">Τρέξιμο</option><option value="hike">Πεζοπορία</option><option value="bike">Ποδήλατο</option></select>
+<label for="area">Πού μένεις;</label>
+<select id="area"><option value="c">Κέντρο Αθήνας</option><option value="n">Βόρεια προάστια</option><option value="s">Νότια προάστια</option><option value="w">Δυτικά</option><option value="e">Ανατολικά (Υμηττός)</option></select>
+<label for="lvl">Πόσο ασκείσαι τώρα;</label>
+<select id="lvl"><option value="0">Σχεδόν καθόλου</option><option value="1">1–2 φορές την εβδομάδα</option><option value="2">3 φορές ή περισσότερο</option></select>
+<label class="check"><input type="checkbox" id="h"> <span>Έχω τραυματισμό, πρόσφατη επέμβαση, πρόβλημα υγείας (π.χ. καρδιά, πίεση, διαβήτη), είμαι έγκυος ή νιώθω πόνο στο στήθος ή ζάλη στην άσκηση.</span></label>
+<button id="go">Δείξε διαδρομές και πλάνο</button>
+<div id="out" aria-live="polite"></div>
+</main>
+<script>
+const R=[
+["Πεδίον του Άρεως","c","run","Πάρκο στο κέντρο για χαλαρούς κύκλους"],
+["Λόφος Λυκαβηττού","c","hike","Μονοπάτια και σκαλιά με ανηφόρα"],
+["Άλσος Συγγρού, Μαρούσι","n","run hike","Χωμάτινοι δρόμοι μέσα σε δέντρα"],
+["Παραλιακή Φλοίσβος – Άλιμος","s","run bike","Σχετικά επίπεδη διαδρομή δίπλα στη θάλασσα"],
+["Κέντρο Πολιτισμού Ίδρυμα Σταύρος Νιάρχος","s","run","Πάρκο με διαδρόμους, καλό για αρχή"],
+["Πάρκο Τρίτση, Ίλιον","w","run bike hike","Μεγάλο πάρκο με επίπεδες διαδρομές"],
+["Αισθητικό Δάσος Καισαριανής","e","run hike","Μονοπάτια στον Υμηττό"]];
+const $=id=>document.getElementById(id);
+function plan(a,l){
+ if(a==="run")return[["Γρήγορο περπάτημα","5 λεπτά"],[["8 φορές: 1′ χαλαρό τρέξιμο, 1,5′ περπάτημα","5 φορές: 3′ χαλαρό τρέξιμο, 1′ περπάτημα","Συνεχόμενο τρέξιμο σε ρυθμό που μπορείς να μιλάς"][l],"20 λεπτά"],["Χαλαρό περπάτημα","5 λεπτά"]];
+ const w=a==="hike"?"περπάτημα":"πετάλι";
+ return[["Χαλαρό "+w,"5 λεπτά"],[["Άνετος ρυθμός σε επίπεδο έδαφος","Μέτριος ρυθμός με ήπιες ανηφόρες","4 φορές: 3′ έντονα σε ανηφόρα, 2′ χαλαρά"][l],"20 λεπτά"],["Χαλαρό "+w,"5 λεπτά"]];
+}
+let level=0;
+function show(){
+ const a=$("act").value,ar=$("area").value,o=$("out");
+ if($("h").checked){o.innerHTML='<div id="warn"><b>Πρώτα μίλα με γιατρό ή φυσικοθεραπευτή.</b><br>Δεν δίνουμε αυτόματο πλάνο σε αυτή την περίπτωση. Αν έχεις τώρα πόνο στο στήθος, δύσπνοια ή λιποθυμική τάση, σταμάτα και κάλεσε 112 ή 166.</div>';return}
+ let list=R.filter(r=>r[2].includes(a)),near=list.filter(r=>r[1]===ar);
+ o.innerHTML="<h2>Διαδρομές</h2>"+(near.length?"":"<p class='s'>Δεν έχουμε ακόμα διαδρομή στην περιοχή σου. Δες αυτές:</p>")+(near.length?near:list).map(r=>`<div class="route"><b>${r[0]}</b><p class="s">${r[3]}</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r[0])}">Άνοιξε στον χάρτη</a></div>`).join("")+
+ "<p class='s'>Δοκιμαστικές προτάσεις: έλεγξε πρόσβαση, ωράριο και ασφάλεια πριν πας.</p><h2>Το πλάνο σου, 30 λεπτά</h2><ol>"+plan(a,level).map(s=>`<li><b>${s[1]}</b><br>${s[0]}</li>`).join("")+"</ol><p class='s'>Σταμάτα αν νιώσεις πόνο, ζάλη ή ασυνήθιστη δύσπνοια. Στο ποδήλατο φόρα κράνος.</p><h2>Πώς σου φάνηκε;</h2><div id='fb'><button data-d='1'>Εύκολο</button><button data-d='0'>Καλό</button><button data-d='-1'>Δύσκολο</button></div><p class='s' id='msg'></p>";
+ o.querySelectorAll("#fb button").forEach(b=>b.onclick=()=>{
+  level=Math.max(0,Math.min(2,level+ +b.dataset.d));
+  try{localStorage.setItem("lvl-"+a,level)}catch(e){}
+  show();$("msg").textContent="Το σημειώσαμε. Αυτό είναι τώρα το πλάνο για την επόμενη φορά.";
+ });
+}
+$("go").onclick=()=>{
+ level=+$("lvl").value;
+ try{const s=localStorage.getItem("lvl-"+$("act").value);if(s!==null)level=+s}catch(e){}
+ show();
+};
+["act","area","lvl","h"].forEach(i=>$(i).onchange=()=>$("out").innerHTML="");
+</script>
+</body>
+</html>
